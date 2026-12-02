@@ -87,7 +87,7 @@ export default async function DayPage({ params }: Props) {
         <PageHeader eyebrow={t["pages.dayOfTotal"](day.n, view.days.length)} title={day.title} />
         <div className="gl-inline-status">
           <DayChip access={day.access} />
-          {day.access === "locked" ? <span className="ob-p">{day.opensLabel ?? t["pages.openingDateNotSet"]}</span> : null}
+          {day.waitingFor ? <span className="ob-p">{t["pages.opensAfter"](day.waitingFor)}</span> : null}
         </div>
         <p className="ob-p">
           <strong>{t["pages.day.goal"]}</strong> {goal ?? <span className="ob-secondary">{t["pages.day.notYetSupplied"]}</span>}
@@ -100,7 +100,6 @@ export default async function DayPage({ params }: Props) {
           </p>
         ) : day.access === "locked" ? (
           <p className="ob-p ob-secondary">
-            {day.opensLabel ? "" : t["pages.day.opensUnknown"]}
             {t["pages.day.earlierOpen"]}
           </p>
         ) : null}

@@ -31,7 +31,7 @@ export default async function LessonLayout({ children, params }: { children: Rea
     slug: summary.slug,
     title: summary.title,
     day: summary.day,
-    sections: lesson && day.access !== "locked" ? lesson.sections.map((s) => ({ number: s.number, title: s.title })) : [],
+    sections: lesson && day.lessons.find((l) => l.id === summary.id)?.status !== "locked" ? lesson.sections.map((s) => ({ number: s.number, title: s.title })) : [],
     dayLessons: day.lessons.map((l) => ({ id: l.id, slug: l.slug, title: l.title, status: l.available ? l.status : "coming_soon" })),
   };
   return (

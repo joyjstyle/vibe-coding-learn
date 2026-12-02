@@ -10,9 +10,9 @@ Decisions that settle conflicts between the design system (`design-system/README
 | Notifications | None in version 1 |
 | Platform name | "Genie Lab" in plain type as the Home link; description "Clinic Genie Vibe Coding Intern Platform" on the Welcome tour and in page titles ("Syllabus · Genie Lab"). No logo |
 | Top bar | Left: Genie Lab. Centre: Home, Syllabus, My work, Toolkit. Right: Help, Settings, initials avatar |
-| Locked days | "Opens on [date]" |
+| Locked days | ~~"Opens on [date]"~~ "Opens once your supervisor accepts Lesson [n]" (see 12) |
 | Missing lesson file | "Coming soon", never "Locked" |
-| Recorded review decisions | "Recorded by you from an external review" |
+| Review decisions | ~~"Recorded by you from an external review"~~ Made by the supervisor in the platform (see 12) |
 | Settings | Name, text size, reduced motion. No theme switch: the design system defines a light theme only |
 
 ## Settled on 15 November 2026 (Phase 0)
@@ -35,3 +35,9 @@ Decisions that settle conflicts between the design system (`design-system/README
 |---|---|---|
 | 10 | Student accounts and storage | Progress is saved in Neon against each student's account and retrieved when they sign in again. Sign-in is email and password with Better Auth, accounts stored in Neon, no public sign-up: supervisors create accounts with `npm run create-intern`. Everything a student does is stored in Neon: lesson progress, submissions and versions, recorded review decisions, share links, knowledge check answers, settings, and evidence files (in a table, up to 10 MB each, until a file store is chosen). Without `DATABASE_URL` the app keeps its local development mode |
 | 11 | Lesson bar | Sticky from 1024px so Help, Outline and the section position stay in view and opening Help never costs the reader their place. Not sticky below 1024px, where the bar wraps to three rows |
+
+## Settled on 2 December 2026
+
+| # | Topic | Decision |
+|---|---|---|
+| 12 | Supervisor approval gates progress | Replaces calendar unlocking and student-recorded decisions. Lessons open in order: every lesson up to and including the first review point (`config/review-points.json`) that the supervisor has not accepted is open, and every lesson after it is locked, including later lessons on the same day. There is no calendar: `config/cohort.json` is gone. Supervisors accept the work or request changes on `/supervisor/students/[id]`; the student only sees the decision. A review point stays accepted when the student resubmits; a later "Changes requested" locks the lessons after it again. Only decisions made by a supervisor account count: decisions students typed in before this change are kept in their data but ignored |

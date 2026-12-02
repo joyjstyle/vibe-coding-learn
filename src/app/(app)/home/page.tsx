@@ -2,7 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { getLesson } from "@/lib/content/curriculum";
 import { getIdentity } from "@/lib/identity";
-import { lessonsBehind, nextUp } from "@/lib/home";
+import { nextUp } from "@/lib/home";
 import { type LessonProgress } from "@/lib/platform/progress";
 import { emptyWork } from "@/lib/platform/work";
 import { getProgrammeView } from "@/lib/programme";
@@ -27,7 +27,6 @@ export default async function HomePage() {
   const progress = intern ? await progressStore.list(intern.id) : new Map<string, LessonProgress>();
   const work = intern ? await workStore.get(intern.id) : emptyWork();
   const up = nextUp(view, progress);
-  const behind = lessonsBehind(view);
   const today = view.currentDay ? view.days.find((d) => d.n === view.currentDay)! : null;
   const allLessons = view.days.flatMap((d) => d.lessons);
   const reviewLessons = allLessons.filter((l) => l.reviewPoint);
@@ -40,7 +39,6 @@ export default async function HomePage() {
   // Waiting on your supervisor: submitted at a review point, no decision recorded for the latest version.
   const waiting = reviewLessons.filter((l) => reviewState(work, l.id) === "awaiting_review").map((l) => ({ lesson: l, submitted: latestSubmission(work, l.id)! }));
 
-  const firstLockedOpens = view.days.find((d) => d.access === "locked")?.opensLabel ?? null;
   const nextSectionTitle = up.kind === "lesson" && up.section ? getLesson(up.lesson.id, lang)?.sections.find((s) => s.number === up.section)?.title : undefined;
   const totalSections = up.kind === "lesson" ? getLesson(up.lesson.id, lang)?.sections.length : undefined;
 
@@ -92,11 +90,6 @@ export default async function HomePage() {
                 ? t["pages.home.stoppedAt"](up.section, totalSections, nextSectionTitle)
                 : t["pages.home.startWith"](formatMinutes(up.lesson.estimatedMinutes, "minutes", lang))}
             </p>
-            {behind ? (
-              <p className="ob-p gl-today__text">
-                {t["pages.home.behind"](behind)}
-              </p>
-            ) : null}
             <div className="ob-card__actions">
               <Link className="ob-btn ob-btn--primary ob-btn--large" href={`/lesson/${up.lesson.slug}${up.section ? `#section-${up.section}` : ""}`}>
                 {up.action === "continue" ? t["pages.continueLesson"] : t["pages.startLessonN"](up.lesson.id)}
@@ -108,7 +101,7 @@ export default async function HomePage() {
             <h2 id="today-title" className="ob-h t-card-title">
               {t["pages.home.allDone"]}
             </h2>
-            <p className="ob-p gl-today__text">{firstLockedOpens ? t["pages.home.nextDayOpens"](firstLockedOpens) : t["pages.home.programmeDone"]}</p>
+            <p className="ob-p gl-today__text">{view.waitingFor ? t["pages.home.nextOpensAfter"](view.waitingFor) : t["pages.home.programmeDone"]}</p>
             <div className="ob-card__actions">
               <Link className="ob-btn ob-btn--primary" href="/work">
                 {t["pages.home.viewMyWork"]}
@@ -120,7 +113,7 @@ export default async function HomePage() {
             <h2 id="today-title" className="ob-h t-card-title">
               {t["pages.home.firstDayNotOpen"]}
             </h2>
-            <p className="ob-p gl-today__text">{firstLockedOpens ? t["pages.home.day1Opens"](firstLockedOpens) : t["pages.home.day1OpensUnknown"]}
+            <p className="ob-p gl-today__text">{t["pages.home.day1OpensUnknown"]}
               {t["pages.home.meanwhileTour"]}
             </p>
             <div className="ob-card__actions">

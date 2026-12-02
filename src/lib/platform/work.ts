@@ -1,5 +1,5 @@
 /**
- * Submissions, drafts, recorded review decisions and share links, behind an interface.
+ * Submissions, drafts, supervisor review decisions and share links, behind an interface.
  * Only the local development adapter exists; the hosted database is not chosen yet.
  */
 import { randomBytes } from "node:crypto";
@@ -51,6 +51,11 @@ export const ReviewDecisionSchema = z.object({
   version: z.number().int().min(1),
   decision: z.enum(DECISIONS),
   reviewerName: z.string().trim().min(1).max(100),
+  /**
+   * The supervisor account that made the decision. Decisions without one were typed in by
+   * the student before supervisors decided on the platform; they are kept but count for nothing.
+   */
+  reviewerId: z.string().min(1).optional(),
   notes: z.string().max(5000),
   recordedAt: z.string(),
 });

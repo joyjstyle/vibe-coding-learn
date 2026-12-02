@@ -16,7 +16,7 @@ export type ProgressResult = { ok: true; progress: LessonProgress } | { ok: fals
 
 const LessonId = z.string().regex(/^\d+\.\d+$/);
 
-/** Every change is checked against the real lesson and the calendar before it is stored. */
+/** Every change is checked against the real lesson and its access (an earlier review point must be accepted) before it is stored. */
 async function change(
   lessonId: string,
   check: (lesson: Extract<Awaited<ReturnType<typeof getLessonAccess>>, { kind: "open" }>["lesson"]) => boolean,

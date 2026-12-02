@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { lessonsBehind, nextUp } from "@/lib/home";
+import { nextUp } from "@/lib/home";
 import { buildProgrammeView } from "@/lib/programme";
 import type { LessonProgress } from "@/lib/platform/progress";
 import { LocalJsonSettingsStore } from "@/lib/platform/settings";
@@ -10,32 +10,25 @@ import { toolkitCount, toolkitGroups } from "@/lib/toolkit-index";
 import { GlossarySchema, ProjectKitSchema, SupportSchema, termAnchor } from "@/lib/toolkit-config";
 import { searchToolkit } from "@/lib/actions/search";
 
-const dates = ["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27"];
 const rec = (lessonId: string, status: LessonProgress["status"], lastSection: number | null = null): [string, LessonProgress] => [lessonId, { lessonId, status, lastSection, tickedSteps: [], tickedCriteria: [], completedAt: null }];
 
 describe("Home: next lesson and lessons behind", () => {
-  it("offers Day 1 before the start date is set", () => {
-    const view = buildProgrammeView("2026-11-18", null, new Map());
-    expect(nextUp(view, new Map())).toMatchObject({ kind: "lesson" });
-    expect(lessonsBehind(view)).toBe(0);
+  it("starts with Lesson 1.1 on Day 1", () => {
+    const view = buildProgrammeView(new Map());
+    expect(nextUp(view, new Map())).toMatchObject({ kind: "lesson", action: "start", lesson: { id: "1.1" } });
+    expect(view.currentDay).toBe(1);
   });
-  it("starts with Lesson 1.1 on the first day, with nobody behind", () => {
-    const view = buildProgrammeView("2026-11-16", dates, new Map());
-    const up = nextUp(view, new Map());
-    expect(up).toMatchObject({ kind: "lesson", action: "start", lesson: { id: "1.1" } });
-    expect(lessonsBehind(view)).toBe(0);
-  });
-  it("continues the earliest unfinished lesson at its saved section, and counts earlier days as behind", () => {
+  it("continues the earliest unfinished lesson at its saved section", () => {
     const progress = new Map([rec("1.1", "complete"), rec("1.2", "in_progress", 4)]);
-    const view = buildProgrammeView("2026-11-18", dates, progress);
+    const view = buildProgrammeView(progress);
     expect(nextUp(view, progress)).toMatchObject({ kind: "lesson", action: "continue", section: 4, lesson: { id: "1.2" } });
-    // Day 3 is today: Day 1 has 3 unfinished, Day 2 has 4. Today's lessons are not behind.
-    expect(lessonsBehind(view)).toBe(7);
   });
-  it("says all done when every open lesson is complete", () => {
-    const progress = new Map(["1.1", "1.2", "1.3", "1.4"].map((id) => rec(id, "complete")));
-    const view = buildProgrammeView("2026-11-16", dates, progress);
+  it("says all done when every open lesson is complete and the rest wait for the supervisor", () => {
+    const progress = new Map(["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"].map((id) => rec(id, "complete")));
+    const view = buildProgrammeView(progress);
     expect(nextUp(view, progress)).toEqual({ kind: "all_done" });
+    expect(view.waitingFor).toBe("2.4");
+    expect(view.currentDay).toBe(2);
   });
 });
 

@@ -10,7 +10,7 @@ Clinic Genie Vibe Coding Intern Platform: a learning platform where design and v
 | `design-system/` | Read-only snapshot of the design system (`README.md`, `tokens.json`, `bundle.css`) | Change the source artifact, then take a new snapshot |
 | `docs/IA_AND_USER_FLOWS.md` | What the platform does: pages, flows, statuses, data | |
 | `docs/DECISIONS.md` | Decisions that settle conflicts between the sources | |
-| `config/` | Cohort calendar and other platform settings | |
+| `config/` | Review points, day goals and other platform settings | |
 | `src/` | The Next.js app | |
 | `scripts/build-design-system.ts` | Turns `design-system/` into `src/styles/generated/` (runs before `dev` and `build`) | |
 

@@ -3,10 +3,10 @@ import type { LessonAccess } from "@/lib/lesson-access";
 import { getT } from "@/lib/i18n/server";
 import { ComingSoonBadge, ProgressBadge } from "@/components/StatusBadges";
 
-/** Shown instead of a lesson that is not open: Coming soon (no file) or Locked (calendar). */
+/** Shown instead of a lesson that is not open: Coming soon (no file) or Locked (an earlier review point is not accepted yet). */
 export async function LessonUnavailable({ access }: { access: Extract<LessonAccess, { kind: "coming_soon" | "locked" }> }) {
   const t = await getT();
-  const { summary, day } = access;
+  const { summary } = access;
   const soon = access.kind === "coming_soon";
   return (
     <section className="ob-soon" aria-labelledby="unavailable-title">
@@ -20,9 +20,7 @@ export async function LessonUnavailable({ access }: { access: Extract<LessonAcce
       <p className="ob-p">
         {soon
           ? t["ui.unavailable.soon"]
-          : day.opensLabel
-            ? t["ui.unavailable.lockedOpens"](day.opensLabel, day.n)
-            : t["ui.unavailable.locked"](day.n)}
+          : t["ui.unavailable.waiting"](access.waitingFor)}
       </p>
       <div className="ob-card__actions">
         <Link className="ob-btn ob-btn--primary" href="/syllabus">

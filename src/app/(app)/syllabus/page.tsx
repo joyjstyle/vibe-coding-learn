@@ -33,7 +33,7 @@ function DayCard({ day, current, total, t, lang }: { day: DayView; current: bool
         <p className="ob-p gl-daycard__meta">
           {t["pages.syllabus.dayMeta"](day.lessons.length, formatMinutes(day.estimatedMinutes, "hours", lang), day.completeCount)}
         </p>
-        {day.access === "locked" ? <p className="ob-p gl-daycard__opens">{day.opensLabel ?? t["pages.openingDateNotSet"]}</p> : null}
+        {day.waitingFor ? <p className="ob-p gl-daycard__opens">{t["pages.opensAfter"](day.waitingFor)}</p> : null}
 
         <details className="gl-disclosure" open={current}>
           <summary>{t["pages.syllabus.lessonsInDay"](day.n)}</summary>
@@ -76,16 +76,6 @@ export default async function SyllabusPage() {
         title={t["pages.syllabus.title"]}
         lead={t["pages.syllabus.lead"](view.days.length, view.lessonCount)}
       />
-
-      {!view.scheduleSet ? (
-        <div className="ob-alert ob-alert--info gl-alert" role="note">
-          <span className="ob-glyph" aria-hidden="true">i</span>
-          <div>
-            <p className="ob-alert__title">{t["pages.syllabus.datesNotSet"]}</p>
-            <p className="ob-p">{t["pages.syllabus.datesNotSetText"]}</p>
-          </div>
-        </div>
-      ) : null}
 
       <section className="ob-card ob-card--cyan gl-stat" aria-labelledby="progress-label">
         <p id="progress-label" className="ob-stat__label ob-p">{t["pages.syllabus.lessonsComplete"]}</p>

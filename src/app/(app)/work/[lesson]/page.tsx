@@ -10,7 +10,6 @@ import { decisionsFor, reviewState, submissionsFor } from "@/lib/work-rules";
 import { PageHeader } from "@/components/PageHeader";
 import { ReviewTag, SubmissionBadge } from "@/components/StatusBadges";
 import { dateTime, EvidenceView } from "@/components/work/EvidenceView";
-import { ReviewForm } from "@/components/work/ReviewForm";
 import { SharePanel } from "@/components/work/SharePanel";
 import { workStore } from "@/lib/platform/stores";
 import { getLang, getT } from "@/lib/i18n/server";
@@ -122,7 +121,7 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
                 {t["pages.submission.outcome"]}
               </h2>
               <div className="ob-card ob-card--outlined gl-review-record">
-                <p className="ob-p">{t["pages.submission.recordIntro"]}</p>
+                <p className="ob-p">{t["pages.submission.reviewIntro"]}</p>
                 <p className="ob-p ob-secondary">{t["pages.submission.yourSupervisor"](reviewPoint.supervisorDecides)}</p>
                 {decisions.length ? (
                   <ol className="gl-decisions">
@@ -142,14 +141,12 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
                           <dt>{t["pages.submission.recorded"]}</dt>
                           <dd>{dateTime(d.recordedAt, lang)}</dd>
                         </dl>
-                        <p className="ob-attrib ob-p">{t["pages.submission.recordedBy"]}</p>
                       </li>
                     ))}
                   </ol>
                 ) : (
                   <p className="ob-p">{t["pages.submission.noDecision"]}</p>
                 )}
-                <ReviewForm lessonId={summary.id} version={latest.version} canSave={Boolean(intern)} />
               </div>
             </section>
           ) : null}

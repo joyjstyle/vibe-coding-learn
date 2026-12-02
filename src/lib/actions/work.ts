@@ -2,7 +2,6 @@
 
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
-import { reviewPointFor } from "@/lib/config";
 import { lessonIdToSlug } from "@/lib/content/curriculum";
 import { COMMIT, isHttpUrl } from "@/lib/evidence-rules";
 import { cleanFileName, checkFile } from "@/lib/evidence-rules";
@@ -10,7 +9,7 @@ import { getLang, getT, type Messages } from "@/lib/i18n/server";
 import { getLessonAccess } from "@/lib/lesson-access";
 import { auth } from "@/lib/platform/auth";
 import { FileRefusedError, type FileRef } from "@/lib/platform/files";
-import { DECISIONS, newId, newShareToken, type DraftItem, type EvidenceItem } from "@/lib/platform/work";
+import { newId, newShareToken, type DraftItem, type EvidenceItem } from "@/lib/platform/work";
 import { latestSubmission, nextVersion } from "@/lib/work-rules";
 import { fileStorage, workStore } from "@/lib/platform/stores";
 
@@ -143,41 +142,6 @@ export async function submitEvidence(lessonId: string, input: EvidenceInput): Pr
     });
     refresh(lessonId);
     return { ok: true, version };
-  } catch {
-    return fail(t["lib.error.saveFailed"]);
-  }
-}
-
-// ---------- Review outcome (recorded by the intern) ----------
-
-const ReviewInputSchema = z.object({
-  decision: z.enum(DECISIONS),
-  reviewerName: z.string().trim().min(1, "Add the reviewer's name.").max(100),
-  notes: z.string().max(5000),
-});
-
-export async function recordReviewOutcome(lessonId: string, input: z.input<typeof ReviewInputSchema>): Promise<{ ok: true } | (Fail & { field?: "reviewerName" | "decision" | "notes" })> {
-  const t = await getT();
-  const g = await guard(lessonId, t);
-  if (!g.ok) return g;
-  if (!reviewPointFor(lessonId)) return fail(t["lib.work.notReviewPoint"]);
-  const parsed = ReviewInputSchema.safeParse(input);
-  if (!parsed.success) {
-    const issue = parsed.error.issues[0]!;
-    return { ...fail(issue.path[0] === "reviewerName" ? t["lib.work.reviewerName"] : t["lib.work.checkDecision"]), field: issue.path[0] as "reviewerName" | "decision" | "notes" };
-  }
-  try {
-    const recorded = await workStore.update(g.intern.id, (w) => {
-      const latest = latestSubmission(w, lessonId);
-      if (!latest) return { next: w, result: false };
-      return {
-        next: { ...w, decisions: [...w.decisions, { id: newId(), lessonId, version: latest.version, decision: parsed.data.decision, reviewerName: parsed.data.reviewerName, notes: parsed.data.notes.trim(), recordedAt: new Date().toISOString() }] },
-        result: true,
-      };
-    });
-    if (!recorded) return fail(t["lib.work.submitBeforeReview"]);
-    refresh(lessonId);
-    return { ok: true };
   } catch {
     return fail(t["lib.error.saveFailed"]);
   }

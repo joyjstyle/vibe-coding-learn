@@ -1,94 +1,100 @@
 /**
- * What the Syllabus, Day and (later) Home pages show: content joined with the calendar
- * and the intern's saved progress. Every number comes from content or progress data.
+ * What the Syllabus, Day and Home pages show: content joined with the intern's saved progress
+ * and their supervisor's decisions. Every number comes from content or progress data.
+ *
+ * Lessons open in order. Everything up to and including the first review point that the
+ * supervisor has not accepted is open; every lesson after it is locked until they accept it.
  */
 import { contentFor } from "./content/curriculum";
 import type { Lang } from "./i18n/lang";
 import type { LessonSummary } from "./content/model";
-import { effectiveSchedule, reviewPointFor, type ReviewPoint } from "./config";
+import { reviewPointFor, type ReviewPoint } from "./config";
 import { auth } from "./platform/auth";
 import { type LessonProgress } from "./platform/progress";
 import { emptyWork, type Work } from "./platform/work";
-import { reviewState, type ReviewState } from "./work-rules";
-import { dayAccess, dayOpenDates, formatOpenDate, lessonStatus, type DayAccess, type LessonProgressStatus } from "./schedule";
+import { isApproved, reviewState, type ReviewState } from "./work-rules";
+import type { DayAccess, LessonProgressStatus } from "./schedule";
 import { progressStore, workStore } from "./platform/stores";
 
 export type LessonView = LessonSummary & {
   status: LessonProgressStatus;
   reviewPoint: ReviewPoint | null;
-  /** The recorded review state at a review point; null for other lessons. */
+  /** The review state at a review point; null for other lessons. */
   review: ReviewState | null;
+  /** While locked: the review point (such as "2.4") the supervisor still has to accept. */
+  waitingFor: string | null;
 };
 
 export type DayView = {
   n: number;
   title: string;
   estimatedMinutes: number;
+  /** Locked while its first lesson is locked; done when every lesson is complete. */
   access: DayAccess;
-  openDate: string | null;
-  /** "Opens on 20 November" while locked with a known date; null otherwise. */
-  opensLabel: string | null;
+  /** While locked: the review point the supervisor still has to accept. */
+  waitingFor: string | null;
   lessons: LessonView[];
   completeCount: number;
 };
 
 export type ProgrammeView = {
-  today: string;
-  /** False while config/cohort.json has no start date. */
-  scheduleSet: boolean;
   days: DayView[];
   lessonCount: number;
   completeCount: number;
-  /** The latest day that is open today, or null when no day is open yet. */
+  /** The day the intern is working on: the day of their first open, unfinished lesson, otherwise the latest open day. */
   currentDay: number | null;
+  /** The review point holding the next lessons back, or null when nothing is locked. */
+  waitingFor: string | null;
 };
 
-export function buildProgrammeView(today: string, openDates: string[] | null, progress: Map<string, LessonProgress>, work: Work = emptyWork(), lang: Lang = "en"): ProgrammeView {
+export function buildProgrammeView(progress: Map<string, LessonProgress>, work: Work = emptyWork(), lang: Lang = "en"): ProgrammeView {
   const { days } = contentFor(lang);
-  const dayViews = days.map((d, i): DayView => {
-    const openDate = openDates?.[i] ?? null;
-    const progressOf = (id: string) => progress.get(id)?.status;
-    const allComplete = d.lessons.every((l) => l.available && progressOf(l.id) === "complete");
-    // Day 1 is always open, with or without a start date.
-    const access = i === 0 ? dayAccess(today, today, allComplete) : dayAccess(openDate, today, allComplete);
-    const lessons = d.lessons.map((l) => {
+  // The review point that locks every lesson after it, once one is found.
+  let gate: string | null = null;
+  const dayViews = days.map((d): DayView => {
+    const lessons = d.lessons.map((l): LessonView => {
       const reviewPoint = reviewPointFor(l.id) ?? null;
-      return { ...l, status: lessonStatus(access, l.available ? progressOf(l.id) : undefined), reviewPoint, review: reviewPoint ? reviewState(work, l.id) : null };
+      const waitingFor = gate;
+      const saved = l.available ? progress.get(l.id)?.status : undefined;
+      const status: LessonProgressStatus = waitingFor ? "locked" : (saved ?? "not_started");
+      if (!gate && reviewPoint && !isApproved(work, l.id)) gate = l.id;
+      return { ...l, status, reviewPoint, review: reviewPoint ? reviewState(work, l.id) : null, waitingFor };
     });
+    const locked = lessons[0]?.status === "locked";
+    const allComplete = lessons.every((l) => l.available && l.status === "complete");
     return {
       n: d.n,
       title: d.title,
       estimatedMinutes: d.estimatedMinutes,
-      access,
-      openDate,
-      opensLabel: access === "locked" && openDate ? formatOpenDate(openDate, today, lang) : null,
+      access: locked ? "locked" : allComplete ? "done" : "open",
+      waitingFor: locked ? lessons[0]!.waitingFor : null,
       lessons,
       completeCount: lessons.filter((l) => l.status === "complete").length,
     };
   });
   const open = dayViews.filter((d) => d.access !== "locked");
+  const working = open.find((d) => d.lessons.some((l) => l.available && l.status !== "complete" && l.status !== "locked")) ?? open[open.length - 1];
+  const firstLocked = dayViews.flatMap((d) => d.lessons).find((l) => l.status === "locked");
   return {
-    today,
-    scheduleSet: openDates !== null,
     days: dayViews,
     lessonCount: dayViews.reduce((n, d) => n + d.lessons.length, 0),
     completeCount: dayViews.reduce((n, d) => n + d.completeCount, 0),
-    currentDay: open.length ? open[open.length - 1]!.n : null,
+    currentDay: working?.n ?? null,
+    waitingFor: firstLocked?.waitingFor ?? null,
   };
 }
 
 export async function getProgrammeView(): Promise<ProgrammeView> {
   const { getLang } = await import("./i18n/server");
   const lang = await getLang();
-  const { cohort, today } = effectiveSchedule();
   const intern = await auth.getCurrentIntern();
   const progress = intern ? await progressStore.list(intern.id) : new Map<string, LessonProgress>();
   const work = intern ? await workStore.get(intern.id) : emptyWork();
-  return buildProgrammeView(today, dayOpenDates(cohort, contentFor(lang).days.length), progress, work, lang);
+  return buildProgrammeView(progress, work, lang);
 }
 
 /** The first available lesson in the day that is not complete, for the day's primary action. */
 export function nextLesson(day: DayView): LessonView | undefined {
   if (day.access === "locked") return undefined;
-  return day.lessons.find((l) => l.available && l.status !== "complete");
+  return day.lessons.find((l) => l.available && l.status !== "complete" && l.status !== "locked");
 }
