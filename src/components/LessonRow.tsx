@@ -16,7 +16,7 @@ const ACTION = {
 export function LessonRow({ lesson, current = false }: { lesson: LessonView; current?: boolean }) {
   const t = useT();
   const lang = useLang();
-  const key = lesson.status === "locked" ? undefined : ACTION[lesson.status];
+  const key = ACTION[lesson.status];
   const action = lesson.available && key ? t[key] : undefined;
   return (
     <li className={`ob-row gl-row${current ? " ob-row--current" : ""}`}>

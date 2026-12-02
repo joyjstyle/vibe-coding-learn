@@ -101,7 +101,7 @@ export default async function HomePage() {
             <h2 id="today-title" className="ob-h t-card-title">
               {t["pages.home.allDone"]}
             </h2>
-            <p className="ob-p gl-today__text">{view.waitingFor ? t["pages.home.nextOpensAfter"](view.waitingFor) : t["pages.home.programmeDone"]}</p>
+            <p className="ob-p gl-today__text">{t["pages.home.programmeDone"]}</p>
             <div className="ob-card__actions">
               <Link className="ob-btn ob-btn--primary" href="/work">
                 {t["pages.home.viewMyWork"]}

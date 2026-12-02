@@ -33,7 +33,6 @@ function DayCard({ day, current, total, t, lang }: { day: DayView; current: bool
         <p className="ob-p gl-daycard__meta">
           {t["pages.syllabus.dayMeta"](day.lessons.length, formatMinutes(day.estimatedMinutes, "hours", lang), day.completeCount)}
         </p>
-        {day.waitingFor ? <p className="ob-p gl-daycard__opens">{t["pages.opensAfter"](day.waitingFor)}</p> : null}
 
         <details className="gl-disclosure" open={current}>
           <summary>{t["pages.syllabus.lessonsInDay"](day.n)}</summary>

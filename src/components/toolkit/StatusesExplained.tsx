@@ -14,7 +14,6 @@ export function StatusesExplained({ compact = false }: { compact?: boolean }) {
         <H className={cls}>{t["ui.statuses.progress"]}</H>
         <p className="ob-p ob-secondary">{t["ui.statuses.progressLead"]}</p>
         <dl className="gl-status-list">
-          <dt><ProgressBadge status="locked" /></dt><dd>{t["ui.statuses.progress.locked"]}</dd>
           <dt><ProgressBadge status="not_started" /></dt><dd>{t["ui.statuses.progress.notStarted"]}</dd>
           <dt><ProgressBadge status="in_progress" /></dt><dd>{t["ui.statuses.progress.inProgress"]}</dd>
           <dt><ProgressBadge status="complete" /></dt><dd>{t["ui.statuses.progress.complete"]}</dd>
@@ -42,7 +41,6 @@ export function StatusesExplained({ compact = false }: { compact?: boolean }) {
         <H className={cls}>{t["ui.statuses.day"]}</H>
         <p className="ob-p ob-secondary">{t["ui.statuses.dayLead"]}</p>
         <dl className="gl-status-list">
-          <dt><DayChip access="locked" /></dt><dd>{t["ui.statuses.day.locked"]}</dd>
           <dt><DayChip access="open" /></dt><dd>{t["ui.statuses.day.open"]}</dd>
           <dt><DayChip access="done" /></dt><dd>{t["ui.statuses.day.done"]}</dd>
         </dl>

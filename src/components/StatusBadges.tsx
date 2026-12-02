@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, FilePen, FileCheck, Circle, CircleCheck, CircleDashed, Clock, Hourglass, Lock, LockOpen, Minus, PenLine, type LucideIcon } from "lucide-react";
+import { Check, FilePen, FileCheck, Circle, CircleCheck, CircleDashed, Clock, Hourglass, LockOpen, Minus, PenLine, type LucideIcon } from "lucide-react";
 import type { DayAccess, LessonProgressStatus } from "@/lib/schedule";
 import { useT } from "@/lib/i18n/client";
 import type { Messages } from "@/lib/i18n/messages";
@@ -27,7 +27,6 @@ function Badge({ className, icon: Icon, label }: { className: string; icon: Luci
 }
 
 const PROGRESS: Record<LessonProgressStatus, { label: Key; icon: LucideIcon; variant: string }> = {
-  locked: { label: "ui.status.locked", icon: Lock, variant: "" },
   not_started: { label: "ui.status.notStarted", icon: Circle, variant: "" },
   in_progress: { label: "ui.status.inProgress", icon: CircleDashed, variant: "ob-badge--progress" },
   complete: { label: "ui.status.complete", icon: CircleCheck, variant: "ob-badge--complete" },
@@ -55,7 +54,6 @@ export function ReviewTag({ decision }: { decision: ReviewDecision }) {
 }
 
 const DAY: Record<DayAccess, { label: Key; icon: LucideIcon }> = {
-  locked: { label: "ui.status.locked", icon: Lock },
   open: { label: "ui.status.open", icon: LockOpen },
   done: { label: "ui.status.done", icon: Check },
 };

@@ -9,13 +9,13 @@ import { isPassed, parseKnowledgeCheck, publicQuestions } from "@/lib/knowledge-
 import { FileRefusedError, LocalFileStorage } from "@/lib/platform/files";
 import { emptyWork, LocalJsonWorkStore, newId, newShareToken, type Submission, type Work } from "@/lib/platform/work";
 import { chooseCriterion, emptyProgress, markComplete, recordAnswer, setCriterion, setStep } from "@/lib/progress-rules";
-import { completion, isApproved, nextVersion, reviewState } from "@/lib/work-rules";
+import { completion, nextVersion, reviewState } from "@/lib/work-rules";
 import { getLesson } from "@/lib/content/curriculum";
 
 const sub = (lessonId: string, version: number): Submission => ({ id: newId(), lessonId, version, items: [{ itemId: "e1", kind: "text", text: "Done" }], gitCommit: null, submittedAt: `2026-11-18T0${version}:00:00Z` });
 const decide = (w: Work, lessonId: string, version: number, decision: "awaiting_review" | "changes_requested" | "accepted", at: string): Work => ({
   ...w,
-  decisions: [...w.decisions, { id: newId(), lessonId, version, decision, reviewerName: "Reviewer", reviewerId: "sup1", notes: "", recordedAt: at }],
+  decisions: [...w.decisions, { id: newId(), lessonId, version, decision, reviewerName: "Reviewer", notes: "", recordedAt: at }],
 });
 
 describe("review state", () => {
@@ -36,19 +36,6 @@ describe("review state", () => {
     w = decide(w, "2.4", 2, "accepted", "2026-11-19T10:00:00Z");
     expect(reviewState(w, "2.4")).toBe("accepted");
     expect(w.submissions.filter((s) => s.lessonId === "2.4")).toHaveLength(2);
-  });
-  it("is approved only by a supervisor's newest decision, and stays approved after a resubmission", () => {
-    let w: Work = { ...emptyWork(), submissions: [sub("2.4", 1)] };
-    // A decision the student typed in (no reviewer account) counts for nothing.
-    w = { ...w, decisions: [{ id: newId(), lessonId: "2.4", version: 1, decision: "accepted", reviewerName: "Me", notes: "", recordedAt: "2026-11-18T09:00:00Z" }] };
-    expect(isApproved(w, "2.4")).toBe(false);
-    expect(reviewState(w, "2.4")).toBe("awaiting_review");
-    w = decide(w, "2.4", 1, "accepted", "2026-11-18T10:00:00Z");
-    expect(isApproved(w, "2.4")).toBe(true);
-    w = { ...w, submissions: [...w.submissions, sub("2.4", 2)] };
-    expect(isApproved(w, "2.4")).toBe(true);
-    w = decide(w, "2.4", 2, "changes_requested", "2026-11-19T10:00:00Z");
-    expect(isApproved(w, "2.4")).toBe(false);
   });
 });
 

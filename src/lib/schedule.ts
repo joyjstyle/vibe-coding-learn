@@ -1,10 +1,9 @@
 /**
- * Day and lesson statuses, and how estimated times read. Lessons open in order: everything
- * up to the first review point a supervisor has not accepted (see programme.ts). There is
- * no calendar. Pure functions, unit-tested.
+ * Day and lesson statuses, and how estimated times read. Every lesson is open from the start:
+ * there is no calendar and nothing waits for a supervisor. Pure functions, unit-tested.
  */
-export type DayAccess = "locked" | "open" | "done";
-export type LessonProgressStatus = "locked" | "not_started" | "in_progress" | "complete";
+export type DayAccess = "open" | "done";
+export type LessonProgressStatus = "not_started" | "in_progress" | "complete";
 
 /** "about 90 minutes" for lessons; day totals read in hours, such as "about 6 hours". */
 export function formatMinutes(minutes: number, unit: "minutes" | "hours" = "minutes", lang: "en" | "vi" = "en"): string {

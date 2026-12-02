@@ -8,7 +8,7 @@ import type { Prerequisite } from "@/components/lesson/LessonReader";
 import { progressStore } from "@/lib/platform/stores";
 
 export type LoadedLesson =
-  | { access: Extract<LessonAccess, { kind: "coming_soon" | "locked" }> }
+  | { access: Extract<LessonAccess, { kind: "coming_soon" }> }
   | { access: Extract<LessonAccess, { kind: "open" }>; canSave: boolean; progress: LessonProgress | undefined; prerequisites: Prerequisite[] };
 
 /**

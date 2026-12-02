@@ -12,11 +12,10 @@ export type NextUp =
  * is behind continues where they are behind. "continue" once a section has been visited.
  */
 export function nextUp(view: ProgrammeView, progress: Map<string, LessonProgress>): NextUp {
-  const open = view.days.filter((d) => d.access !== "locked");
-  if (!open.length) return { kind: "not_open" };
-  for (const d of open) {
+  if (!view.days.length) return { kind: "not_open" };
+  for (const d of view.days) {
     for (const l of d.lessons) {
-      if (!l.available || l.status === "complete" || l.status === "locked") continue;
+      if (!l.available || l.status === "complete") continue;
       const section = progress.get(l.id)?.lastSection ?? null;
       return { kind: "lesson", lesson: l, section, action: section ? "continue" : "start" };
     }

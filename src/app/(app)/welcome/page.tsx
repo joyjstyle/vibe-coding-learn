@@ -24,7 +24,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
   const view = await getProgrammeView();
   const day1 = view.days[0]!;
   const firstLesson = day1.lessons[0]!;
-  const day1Open = day1.access !== "locked";
 
   return (
     <div className="gl-welcome">
@@ -121,10 +120,8 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             <Link className="ob-btn ob-btn--primary ob-btn--large" href={`/welcome?step=${step + 1}`}>
               {t["pages.welcome.next"]}
             </Link>
-          ) : day1Open ? (
-            <WelcomeAction href={`/lesson/${firstLesson.slug}`} label={t["pages.startLessonN"](firstLesson.id)} variant="primary" />
           ) : (
-            <WelcomeAction href="/home" label={t["pages.goHome"]} variant="primary" />
+            <WelcomeAction href={`/lesson/${firstLesson.slug}`} label={t["pages.startLessonN"](firstLesson.id)} variant="primary" />
           )}
         </div>
       </section>
@@ -133,8 +130,6 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
         <p className="ob-p">
           <WelcomeAction href="/home" label={t["pages.welcome.skip"]} variant="tertiary" />
         </p>
-      ) : !day1Open ? (
-        <p className="ob-p ob-secondary">{t["pages.welcome.day1Unknown"]}</p>
       ) : (
         <p className="ob-p ob-secondary">{t["pages.welcome.reopen"]}</p>
       )}

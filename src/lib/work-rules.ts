@@ -1,7 +1,6 @@
 /**
  * How the platform reads an intern's work. Pure functions, unit-tested.
- * Supervisor review is not part of lesson completion, but an accepted review point is what
- * opens the lessons after it (see programme.ts).
+ * Supervisor review is never part of lesson completion and never locks a lesson.
  */
 import type { CriteriaPart, Lesson, TaskPart } from "./content/model";
 import type { LessonProgress } from "./platform/progress";
@@ -17,18 +16,9 @@ export function latestSubmission(work: Work, lessonId: string): Submission | und
   return submissionsFor(work, lessonId)[0];
 }
 
-/** A supervisor's decisions for a lesson, newest first. Decisions a student typed in themselves are ignored. */
+/** Recorded decisions for a lesson, newest first. */
 export function decisionsFor(work: Work, lessonId: string): ReviewDecision[] {
-  return work.decisions.filter((d) => d.lessonId === lessonId && d.reviewerId).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
-}
-
-/**
- * Whether a review point lets the student go on: the supervisor's newest decision, on any
- * version, is Accepted. Resubmitting after acceptance keeps the next lessons open; a later
- * "Changes requested" closes them again.
- */
-export function isApproved(work: Work, lessonId: string): boolean {
-  return decisionsFor(work, lessonId)[0]?.decision === "accepted";
+  return work.decisions.filter((d) => d.lessonId === lessonId).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt));
 }
 
 /**

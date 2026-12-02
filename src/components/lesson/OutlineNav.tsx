@@ -16,7 +16,6 @@ export type OutlineData = {
 };
 
 const STATUS_WORD = {
-  locked: "ui.status.locked",
   not_started: "ui.status.notStarted",
   in_progress: "ui.status.inProgress",
   complete: "ui.status.complete",

@@ -23,12 +23,11 @@ describe("Home: next lesson and lessons behind", () => {
     const view = buildProgrammeView(progress);
     expect(nextUp(view, progress)).toMatchObject({ kind: "lesson", action: "continue", section: 4, lesson: { id: "1.2" } });
   });
-  it("says all done when every open lesson is complete and the rest wait for the supervisor", () => {
+  it("moves on to the next day once a day is complete, with nothing waiting for a review", () => {
     const progress = new Map(["1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "2.3", "2.4"].map((id) => rec(id, "complete")));
     const view = buildProgrammeView(progress);
-    expect(nextUp(view, progress)).toEqual({ kind: "all_done" });
-    expect(view.waitingFor).toBe("2.4");
-    expect(view.currentDay).toBe(2);
+    expect(nextUp(view, progress)).toMatchObject({ kind: "lesson", lesson: { id: "3.1" } });
+    expect(view.currentDay).toBe(3);
   });
 });
 

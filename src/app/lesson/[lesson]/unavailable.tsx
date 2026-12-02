@@ -1,16 +1,15 @@
 import Link from "next/link";
 import type { LessonAccess } from "@/lib/lesson-access";
 import { getT } from "@/lib/i18n/server";
-import { ComingSoonBadge, ProgressBadge } from "@/components/StatusBadges";
+import { ComingSoonBadge } from "@/components/StatusBadges";
 
-/** Shown instead of a lesson that is not open: Coming soon (no file) or Locked (an earlier review point is not accepted yet). */
-export async function LessonUnavailable({ access }: { access: Extract<LessonAccess, { kind: "coming_soon" | "locked" }> }) {
+/** Shown instead of a lesson whose file is not published yet: Coming soon. */
+export async function LessonUnavailable({ access }: { access: Extract<LessonAccess, { kind: "coming_soon" }> }) {
   const t = await getT();
   const { summary } = access;
-  const soon = access.kind === "coming_soon";
   return (
     <section className="ob-soon" aria-labelledby="unavailable-title">
-      {soon ? <ComingSoonBadge /> : <ProgressBadge status="locked" />}
+      <ComingSoonBadge />
       <p className="ob-p t-label-meta gl-eyebrow">
         {t["ui.dayLesson"](summary.day, summary.id)}
       </p>
@@ -18,9 +17,7 @@ export async function LessonUnavailable({ access }: { access: Extract<LessonAcce
         {summary.title}
       </h1>
       <p className="ob-p">
-        {soon
-          ? t["ui.unavailable.soon"]
-          : t["ui.unavailable.waiting"](access.waitingFor)}
+        {t["ui.unavailable.soon"]}
       </p>
       <div className="ob-card__actions">
         <Link className="ob-btn ob-btn--primary" href="/syllabus">
